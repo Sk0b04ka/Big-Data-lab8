@@ -1,0 +1,61 @@
+x-airflow-common: &airflow-common
+  image: crypto-airflow:2.11.2
+  environment: &airflow-env
+    AIRFLOW_CONFIG: /opt/airflow/config/airflow.cfg
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@airflow-postgres/airflow
+    AIRFLOW__WEBSERVER__SECRET_KEY: crypto-linux-lab
+    AIRFLOW__CORE__FERNET_KEY: ""
+    PYTHONPATH: /opt/airflow/dags
+  volumes:
+    - ./config/airflow.cfg:/opt/airflow/config/airflow.cfg:ro
+    - ./dags:/opt/airflow/dags:ro
+    - airflow-logs:/opt/airflow/logs
+  depends_on:
+    airflow-postgres: {condition: service_healthy}
+    airflow-init: {condition: service_completed_successfully}
+
+services:
+  airflow-postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: airflow
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "airflow"]
+      interval: 5s
+      retries: 12
+
+  airflow-init:
+    <<: *airflow-common
+    build: .
+    depends_on:
+      airflow-postgres: {condition: service_healthy}
+    environment:
+      <<: *airflow-env
+      _AIRFLOW_DB_MIGRATE: "true"
+      _AIRFLOW_WWW_USER_CREATE: "true"
+      _AIRFLOW_WWW_USER_USERNAME: airflow
+      _AIRFLOW_WWW_USER_PASSWORD: airflow
+    command: version
+
+  airflow-webserver:
+    <<: *airflow-common
+    command: webserver
+    ports:
+      - "127.0.0.1:8080:8080"
+      - "${VM_IP:-192.168.56.101}:8080:8080"
+
+  airflow-scheduler:
+    <<: *airflow-common
+    command: scheduler
+
+  airflow-triggerer:
+    <<: *airflow-common
+    command: triggerer
+
+volumes:
+  postgres-data:
+  airflow-logs:

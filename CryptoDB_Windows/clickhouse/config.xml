@@ -1,0 +1,10 @@
+<clickhouse>
+    <display_name>CryptoDB</display_name>
+    <timezone>Europe/Moscow</timezone>
+    <zookeeper>
+        <node>
+            <host>clickhouse-keeper-single-node</host>
+            <port>9181</port>
+        </node>
+    </zookeeper>
+</clickhouse>

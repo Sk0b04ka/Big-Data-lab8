@@ -1,0 +1,38 @@
+services:
+  clickhouse-keeper-single-node:
+    image: clickhouse/clickhouse-keeper:26.3
+    hostname: clickhouse-keeper-single-node
+    ports:
+      - "127.0.0.1:9181:9181"
+    volumes:
+      - ./keeper_config.xml:/etc/clickhouse-keeper/keeper_config.xml:ro
+      - keeper-data:/var/lib/clickhouse
+
+  clickhouse-single-node:
+    image: clickhouse/clickhouse-server:24.8.14
+    hostname: clickhouse-single-node
+    depends_on:
+      - clickhouse-keeper-single-node
+    environment:
+      CLICKHOUSE_USER: admin
+      CLICKHOUSE_PASSWORD: admin
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    ports:
+      - "127.0.0.1:8123:8123"
+      - "127.0.0.1:9000:9000"
+      - "${VM_IP:-192.168.56.101}:8123:8123"
+      - "${VM_IP:-192.168.56.101}:9000:9000"
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+      - ./config.xml:/etc/clickhouse-server/config.d/crypto.xml:ro
+      - ../SQL/CreateCryptoDB.sql:/docker-entrypoint-initdb.d/CreateCryptoDB.sql:ro
+      - ../SQL:/sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "clickhouse-client -u admin --password admin -q 'EXISTS TABLE data_marts.crypto_hourly_view' | grep -qx 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  clickhouse-data:
+  keeper-data:

@@ -1,0 +1,8 @@
+# PowerShell. В текущем окне должен быть задан $env:COMPOSE_FILE из README.md.
+
+docker compose exec -T kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic crypto_stream --partitions 3 --replication-factor 1
+
+docker compose exec -T kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --describe --topic crypto_stream
+
+# Выполнить во время отправки и затем после обработки.
+docker compose exec -T kafka /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server kafka:9092 --describe --group clickhouse_crypto_group --group airflow_crypto_group
