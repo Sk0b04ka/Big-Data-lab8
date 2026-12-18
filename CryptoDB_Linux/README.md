@@ -75,7 +75,7 @@ docker compose --parallel 1 up -d --no-build
 1. `crypto_incremental_etl_dag`
 2. `crypto_kafka_watcher_dag`
 
-В терминале ВМ запустите отправку первых 500 записей. Для всего файла перед первым запуском задайте в `producer.py` значение `LIMIT = 1_442_664`.
+В терминале ВМ запустите отправку записей.
 
 ```bash
 .venv/bin/python producer.py
