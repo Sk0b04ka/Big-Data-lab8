@@ -38,8 +38,8 @@ with DAG(
         topics=[TOPIC],
         apply_function="crypto_callbacks.process_consumed_batch",
         commit_cadence="end_of_operator",
-        max_messages=100_000,
-        max_batch_size=10_000,
+        max_messages=250_000,
+        max_batch_size=60_000,
         poll_timeout=10,
     )
 
